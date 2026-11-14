@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import { thanksgiving2026 as offer } from '../../data/thanksgiving';
+import sweetPotatoRoll from '../../assets/images/holiday/sweet-potato-casserole-roll.jpg';
+import pecanPieCookie from '../../assets/images/holiday/pecan-pie-cookie.jpg';
+---
+
+{offer.enabled && (
+  <section class="thanksgiving-campaign" aria-labelledby="thanksgiving-campaign-title" data-thanksgiving-live>
+    <div class="thanksgiving-campaign__inner shell shell--wide">
+      <div class="thanksgiving-campaign__copy reveal">
+        <p class="thanksgiving-campaign__eyebrow">Thanksgiving 2026 · Hyde Park pickup</p>
+        <h2 id="thanksgiving-campaign-title">Something sweet for <em>the Thanksgiving table.</em></h2>
+        <p>Holiday cinnamon roll 4-packs, handmade cookies, and the flavors that make November worth looking forward to. Thanksgiving pre-order requests are open while baking capacity lasts.</p>
+        <dl class="thanksgiving-campaign__facts">
+          <div><dt>Cinnamon roll 4-packs</dt><dd>from $25</dd></div>
+          <div><dt>Holiday cookies · six-pack</dt><dd>$23.50</dd></div>
+          <div><dt>Pickup</dt><dd>Wed, Nov 25 · by 2 PM</dd></div>
+        </dl>
+        <div class="thanksgiving-campaign__actions">
+          <a class="order-action" href={offer.path}><span>Explore Thanksgiving pre-orders</span><span aria-hidden="true">→</span></a>
+          <span>Requests are confirmed by the bakery.</span>
+        </div>
+      </div>
+      <div class="thanksgiving-campaign__photos" aria-label="Real Thanksgiving bakery specials">
+        <figure class="thanksgiving-campaign__roll reveal reveal--delay-1">
+          <Image src={sweetPotatoRoll} alt="Sweet potato casserole cinnamon roll with icing and candied pecans in a lavender Salty Blonde Bakery box." widths={[480,760,1050]} sizes="(max-width: 780px) 76vw, 35vw" quality="high" loading="lazy" decoding="async" />
+        </figure>
+        <figure class="thanksgiving-campaign__cookie reveal reveal--delay-2">
+          <Image src={pecanPieCookie} alt="Pecan Pie cookie with caramelized pecans held by a baker wearing a white glove." widths={[300,500,720]} sizes="(max-width: 780px) 38vw, 19vw" quality="high" loading="lazy" decoding="async" />
+        </figure>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .thanksgiving-campaign { padding: clamp(3.6rem,6.5vw,6.5rem) 0; overflow: clip; background: linear-gradient(122deg,#f5e5d0 0%,#fcf3e8 48%,#f7e8e3 100%); border-block: 1px solid #dbc7b1; }
+  .thanksgiving-campaign__inner { display: grid; grid-template-columns: 1.03fr .97fr; align-items: center; gap: clamp(2rem,5vw,5.5rem); }
+  .thanksgiving-campaign__copy { position: relative; z-index: 1; }
+  .thanksgiving-campaign__eyebrow { width: fit-content; color: #79462d; font-size: .77rem; font-weight: 790; letter-spacing: .12em; text-transform: uppercase; border-bottom: 1px solid #b88361; padding-bottom: .35rem; margin-bottom: 1.4rem; }
+  .thanksgiving-campaign h2 { font-size: clamp(2.7rem,4.6vw,5.25rem); line-height: 1; max-width: 12ch; }
+  .thanksgiving-campaign__copy > p:not(.thanksgiving-campaign__eyebrow) { max-width: 38rem; font-size: clamp(1rem,1.3vw,1.16rem); color: var(--ink-soft); }
+  .thanksgiving-campaign__facts { margin: 1.6rem 0 1.8rem; border-top: 1px solid rgba(56,39,32,.22); }
+  .thanksgiving-campaign__facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .62rem 0; border-bottom: 1px solid rgba(56,39,32,.15); }
+  .thanksgiving-campaign__facts dt { font-size: .93rem; color: var(--ink-soft); }
+  .thanksgiving-campaign__facts dd { margin: 0; font-weight: 790; text-align: right; }
+  .thanksgiving-campaign__actions { display: flex; flex-wrap: wrap; gap: 1rem 1.1rem; align-items: center; }
+  .thanksgiving-campaign__actions > span { max-width: 13rem; color: var(--ink-soft); font-size: .84rem; line-height: 1.3; }
+  .thanksgiving-campaign__photos { position: relative; min-height: clamp(440px,45vw,660px); }
+  .thanksgiving-campaign figure { position: absolute; margin: 0; overflow: hidden; box-shadow: 0 15px 35px rgba(56,39,32,.1); }
+  .thanksgiving-campaign__roll { top: 0; right: 12%; width: 76%; height: 90%; }
+  .thanksgiving-campaign__cookie { right: 0; bottom: 0; width: 39%; height: 52%; border: .55rem solid #fcf3e8; }
+  .thanksgiving-campaign__roll img { object-position: 50% 47%; }
+  .thanksgiving-campaign__cookie img { object-position: 48% 47%; }
+  @media(max-width: 860px) {
+    .thanksgiving-campaign__inner { grid-template-columns: 1fr; gap: 2rem; }
+    .thanksgiving-campaign h2 { max-width: 14ch; }
+    .thanksgiving-campaign__photos { min-height: 430px; }
+    .thanksgiving-campaign__roll { right: 17%; width: 70%; }
+  }
+  @media(max-width: 540px) {
+    .thanksgiving-campaign { padding: 3.5rem 0; }
+    .thanksgiving-campaign__facts div { align-items: flex-start; }
+    .thanksgiving-campaign__photos { min-height: 360px; }
+    .thanksgiving-campaign__roll { right: 13%; width: 83%; height: 88%; }
+    .thanksgiving-campaign__cookie { width: 43%; height: 52%; border-width: .35rem; }
+  }
+</style>

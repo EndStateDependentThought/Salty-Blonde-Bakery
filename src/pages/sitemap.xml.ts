@@ -9,6 +9,7 @@ const pages = [
   '/about/',
   '/visit/',
   '/preorder/',
+  '/thanksgiving-preorders/',
   '/order/',
 ];
 

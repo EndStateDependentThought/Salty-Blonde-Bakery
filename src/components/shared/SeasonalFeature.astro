@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { images } from '../../data/images';
 import { seasonalFeature } from '../../data/seasonal';
+import { thanksgiving2026 as holiday } from '../../data/thanksgiving';
 
 interface Props {
   compact?: boolean;
@@ -25,6 +26,9 @@ const items = seasonalFeature.items.map((item) => ({
         <div class="seasonal-feature__copy">
           <p>{seasonalFeature.description}</p>
           <a class="text-link" href="/order/">See what’s baking today <span aria-hidden="true">→</span></a>
+          {holiday.enabled && (
+            <p class="seasonal-feature__holiday" data-thanksgiving-live>Planning Thanksgiving pickup? <a href={holiday.path}>See holiday 4-packs, cookie prices, and pickup details ↗</a></p>
+          )}
         </div>
       </header>
 
@@ -105,6 +109,8 @@ const items = seasonalFeature.items.map((item) => ({
   .seasonal-feature h2 { max-width: 9ch; margin-bottom: 0; color: var(--fall-ink); }
   .seasonal-feature__copy { max-width: 36rem; color: var(--ink-soft); }
   .seasonal-feature__copy p { margin-bottom: 1.15rem; font-size: 1.04rem; }
+  .seasonal-feature__holiday { margin-top: 1rem; padding: .75rem .9rem; border-left: 3px solid var(--fall-cider); background: rgba(255,250,245,.7); }
+  .seasonal-feature__holiday a { font-weight: 770; }
 
   .seasonal-feature__grid {
     display: grid;
