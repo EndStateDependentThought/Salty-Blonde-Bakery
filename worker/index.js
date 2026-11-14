@@ -12,6 +12,8 @@ const MAX = {
   notes: 1600,
 };
 
+const EMAIL_KEYS = ['CF_ACCOUNT_ID', 'CF_EMAIL_API_TOKEN', 'PREORDER_FROM', 'PREORDER_TO'];
+
 function value(formData, key) {
   const raw = formData.get(key);
   if (typeof raw !== 'string') return '';
@@ -34,19 +36,28 @@ function json(body, status = 200) {
   });
 }
 
+function isLocalRequest(request) {
+  const host = new URL(request.url).hostname;
+  return host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+}
+
 async function handlePreorder(request, env) {
-  if (request.method === 'GET') {
-    return json({ ok: false, message: 'Use the pre-order form to submit a request.' }, 405);
-  }
-
   if (request.method !== 'POST') {
-    return json({ ok: false, message: 'Method not allowed.' }, 405);
+    return json({ ok: false, code: 'METHOD_NOT_ALLOWED', message: 'Use the pre-order form to submit a request.' }, 405);
   }
 
-  const formData = await request.formData();
+  let formData;
+  try {
+    formData = await request.formData();
+  } catch {
+    return json({ ok: false, code: 'INVALID_FORM', message: 'Please submit the completed form again.' }, 400);
+  }
 
-  // Quietly accept obvious bot submissions.
-  if (value(formData, 'companyWebsite')) return json({ ok: true });
+  // A honeypot hit is never a delivered request. Keep the response innocuous
+  // to automated senders, but signal accepted:false for a legitimate browser.
+  if (value(formData, 'companyWebsite')) {
+    return json({ ok: true, accepted: false, code: 'FILTERED' });
+  }
 
   const submission = {
     name: value(formData, 'name'),
@@ -64,19 +75,38 @@ async function handlePreorder(request, env) {
   };
 
   if (!submission.name || !submission.email || !submission.pickupDate || !submission.orderDetails || submission.confirmation !== 'yes') {
-    return json({ ok: false, message: 'Please complete the required fields.' }, 400);
+    return json({ ok: false, code: 'REQUIRED_FIELDS', message: 'Please complete the required fields.' }, 400);
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(submission.email)) {
-    return json({ ok: false, message: 'Please enter a valid email address.' }, 400);
+    return json({ ok: false, code: 'INVALID_EMAIL', message: 'Please enter a valid email address.' }, 400);
+  }
+
+  // Explicit local-only smoke mode. No message is sent, and the browser
+  // identifies the outcome as a simulation rather than a submitted request.
+  // This flag cannot enable simulation on the public domain.
+  if (isLocalRequest(request) && env.PREORDER_DEV_MODE === 'simulate') {
+    return json({ ok: true, accepted: false, simulated: true, code: 'LOCAL_SIMULATION' });
+  }
+
+  const missingKeys = EMAIL_KEYS.filter((key) => !env[key]);
+  if (missingKeys.length) {
+    console.error('Preorder email configuration missing:', missingKeys.join(', '));
+    if (isLocalRequest(request)) {
+      return json({
+        ok: false,
+        code: 'LOCAL_EMAIL_CONFIG_MISSING',
+        message: 'Local preview has no email-sending configuration. Use the local simulation setup or test the deployed site.',
+      }, 503);
+    }
+    return json({
+      ok: false,
+      code: 'EMAIL_CONFIG_MISSING',
+      message: 'The pre-order form is temporarily unavailable.',
+    }, 503);
   }
 
   const { CF_ACCOUNT_ID, CF_EMAIL_API_TOKEN, PREORDER_FROM, PREORDER_TO } = env;
-  if (!CF_ACCOUNT_ID || !CF_EMAIL_API_TOKEN || !PREORDER_FROM || !PREORDER_TO) {
-    console.error('Preorder email environment variables are not configured.');
-    return json({ ok: false, message: 'The pre-order form is not configured yet.' }, 503);
-  }
-
   const subject = `Pre-order request — ${submission.name} — ${submission.pickupDate}`;
   const fields = [
     ['Name', submission.name],
@@ -100,43 +130,42 @@ async function handlePreorder(request, env) {
     <p>This submission is a request only and has not been confirmed.</p>
   `;
 
-  const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(CF_ACCOUNT_ID)}/email/sending/send`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${CF_EMAIL_API_TOKEN}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      to: PREORDER_TO,
-      from: PREORDER_FROM,
-      reply_to: submission.email,
-      subject,
-      text,
-      html,
-    }),
-  });
+  try {
+    const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(CF_ACCOUNT_ID)}/email/sending/send`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${CF_EMAIL_API_TOKEN}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        to: PREORDER_TO,
+        from: PREORDER_FROM,
+        reply_to: submission.email,
+        subject,
+        text,
+        html,
+      }),
+    });
 
-  const result = await response.json().catch(() => null);
-  if (!response.ok || !result?.success) {
-    console.error('Cloudflare Email Service error', response.status, result);
-    return json({ ok: false, message: 'We could not send the request right now.' }, 502);
+    const result = await response.json().catch(() => null);
+    if (!response.ok || result?.success !== true) {
+      const errorCodes = Array.isArray(result?.errors) ? result.errors.map((error) => error.code).filter(Boolean) : [];
+      console.error('Preorder Email Sending rejected request:', response.status, errorCodes);
+      return json({ ok: false, code: 'EMAIL_SEND_REJECTED', message: 'We could not send the request right now.' }, 502);
+    }
+  } catch (error) {
+    console.error('Preorder email delivery failed:', error instanceof Error ? error.name : 'Unknown error');
+    return json({ ok: false, code: 'EMAIL_SEND_FAILED', message: 'We could not send the request right now.' }, 502);
   }
 
-  return json({ ok: true });
+  return json({ ok: true, accepted: true, code: 'EMAIL_ACCEPTED' });
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-
-    if (url.pathname === '/api/preorder') {
-      return handlePreorder(request, env);
-    }
-
-    if (url.pathname.startsWith('/api/')) {
-      return json({ ok: false, message: 'Not found.' }, 404);
-    }
-
+    if (url.pathname === '/api/preorder') return handlePreorder(request, env);
+    if (url.pathname.startsWith('/api/')) return json({ ok: false, code: 'NOT_FOUND', message: 'Not found.' }, 404);
     return env.ASSETS.fetch(request);
   },
 };

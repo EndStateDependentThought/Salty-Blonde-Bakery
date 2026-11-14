@@ -1,6 +1,11 @@
-# Local reference only. Do not commit real secrets.
-# Cloudflare Pages dashboard -> Settings -> Variables and Secrets
-CF_ACCOUNT_ID=your_cloudflare_account_id
-CF_EMAIL_API_TOKEN=your_email_sending_api_token
-PREORDER_FROM=preorders@saltyblondebakery.com
-PREORDER_TO=saltyblondebakery@icloud.com
+# Copy to .dev.vars for a SAFE LOCAL FORM TEST (no email is sent).
+# Localhost only. Never publish this value in Cloudflare's dashboard.
+PREORDER_DEV_MODE="simulate"
+
+# If you instead want to send a REAL email from localhost:
+# Remove PREORDER_DEV_MODE and set the four real values below in .dev.vars.
+# NEVER commit .dev.vars or share your API token.
+# CF_ACCOUNT_ID="paste-your-own-account-id"
+# CF_EMAIL_API_TOKEN="paste-your-own-email-sending-token"
+# PREORDER_FROM="preorders@forms.saltyblondebakery.com"
+# PREORDER_TO="saltyblondebakery@icloud.com"

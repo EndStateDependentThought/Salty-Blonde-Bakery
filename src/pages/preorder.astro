@@ -208,7 +208,13 @@ import { thanksgiving2026 as holidayOffer } from '../data/thanksgiving';
         });
 
         const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.message || 'We could not send the request.');
+        if (payload.simulated === true) {
+          status.textContent = 'Local preview test passed. No email was sent and no order was placed. Test the live site to verify delivery.';
+          return;
+        }
+        if (!response.ok || payload.ok !== true || payload.accepted !== true) {
+          throw new Error(payload.message || 'The request was not sent.');
+        }
 
         form.reset();
         status.textContent = 'Request sent. The bakery will follow up to confirm details.';
