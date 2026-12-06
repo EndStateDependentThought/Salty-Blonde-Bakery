@@ -8,7 +8,6 @@ import SeasonalFeature from '../components/shared/SeasonalFeature.astro';
 import { images } from '../data/images';
 import { menuItems } from '../data/menu';
 import { businessConfig } from '../config/business';
-import { thanksgiving2026 as holiday } from '../data/thanksgiving';
 
 const originals = menuItems.filter((item) => item.categoryId === 'rolls' || item.categoryId === 'cookies');
 const rotatingImages = [images.fruitGlazeRoll, images.sprinkleRoll, images.redCookie, images.amberRoll, images.crumbCookieTear, images.pecanSlab];
@@ -16,7 +15,7 @@ const rotatingImages = [images.fruitGlazeRoll, images.sprinkleRoll, images.redCo
 
 <SiteLayout
   title="Bakery Menu | Cinnamon Rolls & Cookies in Austin | Salty Blonde"
-  description="Browse the Salty Blonde Bakery menu in Austin: fresh cinnamon rolls, brown butter cookies, fall desserts, rotating specials, sampler packs, and pre-orders in Hyde Park."
+  description="Browse the Salty Blonde Bakery menu in Austin: fresh cinnamon rolls, brown butter cookies, seasonal desserts, rotating specials, sampler packs, and pre-orders in Hyde Park."
 >
   <main id="main-content">
     <PagePhotoHero
@@ -42,12 +41,6 @@ const rotatingImages = [images.fruitGlazeRoll, images.sprinkleRoll, images.redCo
       </div>
     </section>
 
-    {holiday.enabled && (
-      <aside class="holiday-menu-link shell shell--wide" data-thanksgiving-live>
-        <p><strong>Planning a Thanksgiving table?</strong> Our November 25 pickup menu includes cinnamon roll 4-packs and holiday cookie packs.</p>
-        <a class="text-link" href={holiday.path}>See Thanksgiving prices and pickup details <span aria-hidden="true">→</span></a>
-      </aside>
-    )}
     <SeasonalFeature compact={true} />
 
     <section class="classics-section" id="classics" aria-labelledby="classics-title">
@@ -113,9 +106,3 @@ const rotatingImages = [images.fruitGlazeRoll, images.sprinkleRoll, images.redCo
   </main>
 </SiteLayout>
 
-<style>
-  .holiday-menu-link { display: flex; justify-content: space-between; align-items: center; gap: 1rem 2rem; padding: 1.2rem 1.5rem; margin-block: 1.8rem 0; background: #f6e9db; border-left: 4px solid #ae754e; }
-  .holiday-menu-link p { margin: 0; }
-  .holiday-menu-link a { flex: 0 0 auto; }
-  @media(max-width: 700px) { .holiday-menu-link { display: block; } .holiday-menu-link a { margin-top: .8rem; } }
-</style>

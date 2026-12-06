@@ -1,17 +1,17 @@
 ---
 import { siteConfig } from '../../config/site';
 import OrderAction from './OrderAction.astro';
-import { thanksgiving2026 as holiday } from '../../data/thanksgiving';
+import { christmas2026 as holiday, christmasIsOpen } from '../../data/christmas';
 
 const currentPath = Astro.url.pathname;
 const isCurrent = (href: string) => href !== '/' && currentPath.startsWith(href.replace(/\/$/, ''));
 ---
 
 <header class="site-header" data-holiday-expiry={holiday.expiresAt} data-holiday-enabled={String(holiday.enabled)}>
-  {holiday.enabled && (
-    <a class="thanksgiving-ribbon" href={holiday.path} data-thanksgiving-live>
-      <span><strong>Thanksgiving pre-orders are open</strong> <span class="thanksgiving-ribbon__detail">· Pickup Nov 25 by 2 PM · Limited capacity</span></span>
-      <span class="thanksgiving-ribbon__action">Explore the holiday menu <span aria-hidden="true">→</span></span>
+  {christmasIsOpen() && (
+    <a class="christmas-ribbon" href={holiday.path} data-christmas-live>
+      <span><strong>Christmas pre-order requests are open</strong> <span class="christmas-ribbon__detail">· Cinnamon rolls & holiday cookies</span></span>
+      <span class="christmas-ribbon__action">See Christmas menu & pre-order <span aria-hidden="true">→</span></span>
     </a>
   )}
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -41,14 +41,14 @@ const isCurrent = (href: string) => href !== '/' && currentPath.startsWith(href.
 </header>
 
 <style>
-  .thanksgiving-ribbon {
+  .christmas-ribbon {
     display: flex;
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
     gap: .4rem 1.7rem;
     padding: .62rem clamp(.8rem,2vw,2rem);
-    background: #79432e;
+    background: #733346;
     color: #fffaf3;
     text-align: center;
     font-size: .82rem;
@@ -56,24 +56,24 @@ const isCurrent = (href: string) => href !== '/' && currentPath.startsWith(href.
     line-height: 1.3;
     transition: background-color 150ms ease;
   }
-  .thanksgiving-ribbon:hover { background: #925239; }
-  .thanksgiving-ribbon strong { font-weight: 770; }
-  .thanksgiving-ribbon__action { font-weight: 760; text-decoration: underline; text-underline-offset: .2rem; }
+  .christmas-ribbon:hover { background: #8c4256; }
+  .christmas-ribbon strong { font-weight: 770; }
+  .christmas-ribbon__action { font-weight: 760; text-decoration: underline; text-underline-offset: .2rem; }
   @media(max-width: 620px) {
-    .thanksgiving-ribbon { gap: .16rem; font-size: .76rem; }
-    .thanksgiving-ribbon__detail { display: block; }
+    .christmas-ribbon { gap: .16rem; font-size: .76rem; }
+    .christmas-ribbon__detail { display: block; }
   }
 </style>
 
 <script is:inline>
   document.addEventListener('DOMContentLoaded', () => {
     // Avoid promoting an expired 2026 pickup on static pages if a content update is delayed.
-    const header = document.querySelector('[data-holiday-expiry]');
+    const header = document.querySelector('.site-header[data-holiday-expiry]');
     const expiresAt = header?.getAttribute('data-holiday-expiry') ?? '';
     const isEnabled = header?.getAttribute('data-holiday-enabled') === 'true';
-    if (!isEnabled || Date.now() >= Date.parse(expiresAt)) {
-      document.querySelectorAll('[data-thanksgiving-live]').forEach((element) => { element.hidden = true; element.style.display = 'none'; });
-      document.querySelectorAll('[data-thanksgiving-closed]').forEach((element) => { element.hidden = false; });
+    if (!isEnabled || !Number.isFinite(Date.parse(expiresAt)) || Date.now() >= Date.parse(expiresAt)) {
+      document.querySelectorAll('[data-christmas-live]').forEach((element) => { element.hidden = true; element.style.display = 'none'; });
+      document.querySelectorAll('[data-christmas-closed]').forEach((element) => { element.hidden = false; });
     }
   });
 </script>

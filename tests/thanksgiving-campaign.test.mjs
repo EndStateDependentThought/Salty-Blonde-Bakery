@@ -22,49 +22,18 @@ test('holiday prices and pickup information match the published 2026 flyer', () 
   assert.deepEqual(offer.cookiePacks.map(({count,price})=>[count,price]), [[6,23.50],[12,47]]);
 });
 
-test('the Thanksgiving landing page is discoverable, canonical and linked from the public site', async () => {
-  const [page, home, header, menu, seasonal, rolls, cookies, sitemap] = await Promise.all([
-    read('src/pages/thanksgiving-preorders.astro'),
-    read('src/pages/index.astro'),
-    read('src/components/site/SiteHeader.astro'),
-    read('src/pages/menu.astro'),
-    read('src/components/shared/SeasonalFeature.astro'),
-    read('src/pages/cinnamon-rolls-austin.astro'),
-    read('src/pages/cookies-austin.astro'),
-    read('src/pages/sitemap.xml.ts'),
+test('Thanksgiving archive is retired and not promoted as current', async () => {
+  const [page, home, header, sitemap, form] = await Promise.all([
+    read('src/pages/thanksgiving-preorders.astro'), read('src/pages/index.astro'),
+    read('src/components/site/SiteHeader.astro'), read('src/pages/sitemap.xml.ts'), read('src/pages/preorder.astro'),
   ]);
-  assert.match(page, /Thanksgiving Pre-Orders in Austin/);
-  assert.match(page, /holiday-menu-title/);
-  assert.match(page, /businessConfig\.address\.street/);
-  assert.match(page, /offer\.rolls\.map/);
-  assert.match(page, /offer\.cookieFlavors\.map/);
-  assert.match(page, /offer\.cookiePacks\.map/);
-  assert.match(page, /offer\.requestPath/);
-  assert.match(home, /<ThanksgivingCampaign\s*\/>/);
-  assert.match(header, /thanksgiving-ribbon/);
-  assert.match(menu, /holiday\.path/);
-  assert.match(seasonal, /holiday\.path/);
-  assert.match(rolls, /holiday\.path/);
-  assert.match(cookies, /holiday\.path/);
-  assert.match(sitemap, /'\/thanksgiving-preorders\/'/);
-});
-
-test('holiday links use the existing pre-order form instead of creating a second untested payment or API system', async () => {
-  const [form, workerSource, header] = await Promise.all([
-    read('src/pages/preorder.astro'),
-    read('worker/index.js'),
-    read('src/components/site/SiteHeader.astro'),
-  ]);
-  assert.equal(offer.requestPath, '/preorder/?holiday=thanksgiving');
-  assert.match(form,/action="\/api\/preorder"/);
-  assert.match(form, /data-holiday-form-context/);
-  assert.match(form, /Thanksgiving 2026 pre-order/);
-  assert.match(form, /pickupDate\.value = '2026-11-25'/);
-  assert.match(form, /holidayContext\.dataset\.holidayExpiry/);
-  assert.match(workerSource, /'\/api\/preorder'/);
-  assert.match(header, /data-holiday-expiry/);
-  assert.match(header, /data-thanksgiving-live/);
-  assert.match(header, /data-thanksgiving-closed/);
+  assert.equal(offer.enabled, false);
+  assert.match(page, /noindex=\{true\}/);
+  assert.match(page, /Thanksgiving pre-orders have closed/);
+  assert.doesNotMatch(home, /<ThanksgivingCampaign/);
+  assert.doesNotMatch(header, /Thanksgiving pre-orders are open/);
+  assert.doesNotMatch(sitemap, /'\/thanksgiving-preorders\/'/);
+  assert.doesNotMatch(form, /pickupDate\.value = '2026-11-25'/);
 });
 
 test('all holiday pictures come from real user-submitted JPEGs and not generated graphics', async () => {

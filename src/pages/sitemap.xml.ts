@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { businessConfig } from '../config/business';
+import { christmas2026, christmasIsOpen } from '../data/christmas';
 
 const pages = [
   '/',
@@ -9,7 +10,7 @@ const pages = [
   '/about/',
   '/visit/',
   '/preorder/',
-  '/thanksgiving-preorders/',
+  ...(christmasIsOpen() ? [christmas2026.path] : []),
   '/order/',
 ];
 

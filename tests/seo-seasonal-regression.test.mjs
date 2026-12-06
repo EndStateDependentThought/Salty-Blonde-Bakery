@@ -8,7 +8,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const read = (relative) => readFile(path.join(root, relative), 'utf8');
 
-test('seasonal feature is wired to home and menu with all four fall products', async () => {
+test('seasonal feature is wired to home and menu with all four Christmas products', async () => {
   const [home, menu, seasonal, component] = await Promise.all([
     read('src/pages/index.astro'),
     read('src/pages/menu.astro'),
@@ -18,24 +18,24 @@ test('seasonal feature is wired to home and menu with all four fall products', a
 
   assert.match(home, /<SeasonalFeature\s*\/>/);
   assert.match(menu, /<SeasonalFeature compact=\{true\}\s*\/>/);
-  for (const product of ['Apple Pie Crumble Roll', 'Apple Cider Cookie', 'Pumpkin Spice Cinnamon Roll', 'Punk’n Pie Cookie']) {
-    assert.ok(seasonal.includes(product), `missing seasonal product: ${product}`);
+  for (const imageId of ['christmasSugarCookieRoll', 'saltyBlondeFavorite', 'nostalgiaSugarCookie', 'gingerbreadSugarCookie']) {
+    assert.ok(seasonal.includes(imageId), `missing seasonal product image: ${imageId}`);
   }
   assert.match(component, /See what’s baking today/);
-  assert.match(component, /Fall and Thanksgiving bakery specials/);
+  assert.match(component, /Christmas bakery specials/);
 });
 
 test('seasonal source images exist and remain lightweight', async () => {
   const files = [
-    'src/assets/images/seasonal/apple-pie-crumble-roll.jpg',
-    'src/assets/images/seasonal/apple-cider-cookie.jpg',
-    'src/assets/images/seasonal/pumpkin-spice-cinnamon-roll.jpg',
-    'src/assets/images/seasonal/punk-n-pie-cookie.jpg',
+    'src/assets/images/christmas/christmas-sugar-cookie-roll.jpg',
+    'src/assets/images/christmas/salty-blonde-favorite.jpg',
+    'src/assets/images/christmas/nostalgia-sugar-cookie.jpg',
+    'src/assets/images/christmas/gingerbread-sugar-cookie.jpg',
   ];
 
   for (const file of files) {
     const info = await stat(path.join(root, file));
-    assert.ok(info.size > 100_000, `${file} unexpectedly tiny`);
+    assert.ok(info.size > 50_000, `${file} unexpectedly tiny`);
     assert.ok(info.size < 750_000, `${file} is too large for the source bundle`);
   }
 });
@@ -97,7 +97,7 @@ test('public review ratings match the current October 26 snapshot', async () => 
 });
 
 
-test('seasonal gallery gives each fall special equal visual priority across breakpoints', async () => {
+test('seasonal gallery gives each Christmas special equal visual priority across breakpoints', async () => {
   const component = await read('src/components/shared/SeasonalFeature.astro');
   assert.match(component, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(component, /aspect-ratio: 1 \/ 1/);

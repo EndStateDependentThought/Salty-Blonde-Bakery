@@ -35,9 +35,17 @@ import applePieCrumbleRoll from '../assets/images/seasonal/apple-pie-crumble-rol
 import appleCiderCookie from '../assets/images/seasonal/apple-cider-cookie.jpg';
 import pumpkinSpiceCinnamonRoll from '../assets/images/seasonal/pumpkin-spice-cinnamon-roll.jpg';
 import punkNPieCookie from '../assets/images/seasonal/punk-n-pie-cookie.jpg';
+import christmasSugarCookieRoll from '../assets/images/christmas/christmas-sugar-cookie-roll.jpg';
+import saltyBlondeFavorite from '../assets/images/christmas/salty-blonde-favorite.jpg';
+import nostalgiaSugarCookie from '../assets/images/christmas/nostalgia-sugar-cookie.jpg';
+import gingerbreadSugarCookie from '../assets/images/christmas/gingerbread-sugar-cookie.jpg';
 import type { BakeryImage } from '../types/content';
 
 export const images = {
+  christmasSugarCookieRoll: { id: 'christmas-sugar-cookie-roll', sourceFilename: 'IMG_3727.jpeg', src: christmasSugarCookieRoll, alt: 'Christmas Sugar Cookie Roll pulled open to show its soft layers, icing and festive sprinkles.', focalPoint: '50% 42%', role: 'product' },
+  saltyBlondeFavorite: { id: 'salty-blonde-favorite', sourceFilename: 'IMG_3765.jpeg', src: saltyBlondeFavorite, alt: 'The Salty Blonde Favorite cinnamon roll pulled open to show its soft interior and cranberry filling.', focalPoint: '48% 45%', role: 'product' },
+  nostalgiaSugarCookie: { id: 'nostalgia-sugar-cookie', sourceFilename: 'IMG_3620.jpeg', src: nostalgiaSugarCookie, alt: 'Vanilla sugar cookie covered with festive sprinkles in a lavender bakery box.', focalPoint: '50% 55%', role: 'product' },
+  gingerbreadSugarCookie: { id: 'gingerbread-sugar-cookie', sourceFilename: 'IMG_3689.jpeg', src: gingerbreadSugarCookie, alt: 'Sugar-dusted spiced cookie with a crackled top in a lavender bakery box.', focalPoint: '50% 54%', role: 'product' },
   applePieCrumbleRoll: {
     id: 'apple-pie-crumble-roll', sourceFilename: 'IMG_3409(1).jpeg', src: applePieCrumbleRoll,
     alt: 'Apple Pie Crumble Roll topped with a generous cinnamon crumble in a lavender Salty Blonde Bakery box.', focalPoint: '50% 48%', role: 'product',

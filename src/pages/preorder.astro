@@ -4,7 +4,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import OrderAction from '../components/site/OrderAction.astro';
 import { images } from '../data/images';
 import { businessConfig } from '../config/business';
-import { thanksgiving2026 as holidayOffer } from '../data/thanksgiving';
+import { christmas2026 as holidayOffer, christmasIsOpen } from '../data/christmas';
 ---
 
 <SiteLayout
@@ -38,10 +38,10 @@ import { thanksgiving2026 as holidayOffer } from '../data/thanksgiving';
           <p class="handwritten-ish">Tell us what you need</p>
           <h2 id="preorder-form-title">Pre-order request</h2>
           <p>Cookies by the dozen, cinnamon rolls in 4-packs, specialty baked goods, and larger bakery orders are all fair game when production allows.</p>
-          <aside class="preorder-holiday-context" data-holiday-form-context data-holiday-expiry={holidayOffer.expiresAt} data-holiday-enabled={String(holidayOffer.enabled)} hidden>
-            <strong>Thanksgiving pickup · Wednesday, November 25, 2026</strong>
-            <p>Pickup is by 2 PM at the Hyde Park trailer. Enter roll 4-packs by flavor and cookie pack sizes, flavors, and quantities. Holiday availability is limited. This is a request, not a reservation.</p>
-            <a href="/thanksgiving-preorders/">Review holiday prices and flavors ↗</a>
+          <aside class="preorder-holiday-context" data-holiday-form-context data-holiday-expiry={holidayOffer.expiresAt} data-holiday-enabled={String(christmasIsOpen())} hidden>
+            <strong>Christmas pre-order request · Hyde Park pickup</strong>
+            <p>Choose your preferred pickup date and time. List your roll and cookie flavors, quantities and any questions. The bakery will confirm holiday availability, pickup timing and pricing before your order is final.</p>
+            <a href={holidayOffer.path}>Review Christmas flavors ↗</a>
           </aside>
           <ol class="preorder-steps">
             <li><strong>1.</strong><span>Send the request.</span></li>
@@ -80,7 +80,7 @@ import { thanksgiving2026 as holidayOffer } from '../data/thanksgiving';
             <label class="form-field">
               <span>What kind of order?</span>
               <select name="orderType" data-order-type>
-                <option value="Thanksgiving 2026 pre-order">Thanksgiving 2026 pre-order</option>
+                {christmasIsOpen() && <option value={holidayOffer.orderType} data-christmas-option>{holidayOffer.orderType}</option>}
                 <option value="Cookies by the dozen" selected>Cookies by the dozen</option>
                 <option value="Cinnamon roll 4-packs">Cinnamon roll 4-packs</option>
                 <option value="Specialty baked goods">Specialty baked goods</option>
@@ -161,8 +161,8 @@ import { thanksgiving2026 as holidayOffer } from '../data/thanksgiving';
   const orderDetails = document.querySelector('[data-order-details]');
   const occasion = document.querySelector('[data-occasion]');
   const pickupTime = document.querySelector('[data-pickup-time]');
-  const standardNotice = document.querySelector('[data-standard-notice]');
-  const holiday = new URLSearchParams(window.location.search).get('holiday') === 'thanksgiving';
+  const holidayParam = new URLSearchParams(window.location.search).get('holiday');
+  const holiday = holidayParam === 'christmas';
   const holidayStillOpen = holidayContext instanceof HTMLElement && holidayContext.dataset.holidayEnabled === 'true' && Date.now() < Date.parse(holidayContext.dataset.holidayExpiry ?? '');
 
   if (pickupDate instanceof HTMLInputElement) {
@@ -171,26 +171,21 @@ import { thanksgiving2026 as holidayOffer } from '../data/thanksgiving';
     // Date inputs need the visitor's local calendar day, not the UTC day.
     const localISO = (date: Date) => [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
     pickupDate.min = localISO(earliest);
-    if (holiday && holidayStillOpen) {
-      // This holiday request has a published pickup date; keep it fixed and let
-      // the bakery decide whether any last-minute requests can be accepted.
-      pickupDate.min = '2026-11-25';
-      pickupDate.max = '2026-11-25';
-      pickupDate.value = '2026-11-25';
-    }
+
   }
   if (holiday && holidayStillOpen) {
     if (holidayContext instanceof HTMLElement) holidayContext.hidden = false;
-    if (orderType instanceof HTMLSelectElement) orderType.value = 'Thanksgiving 2026 pre-order';
-    if (orderDetails instanceof HTMLTextAreaElement) orderDetails.placeholder = 'Example: 2 Pumpkin roll 4-packs, 1 Sweet Potato Casserole 4-pack, plus 6 Pecan Pie cookies. Include all flavors, pack quantities, and any questions.';
-    if (occasion instanceof HTMLInputElement) occasion.value = 'Thanksgiving 2026';
-    if (pickupTime instanceof HTMLInputElement) pickupTime.placeholder = 'Before 2 PM (requested time; bakery will confirm)';
-    if (standardNotice instanceof HTMLElement) standardNotice.hidden = true;
+    if (orderType instanceof HTMLSelectElement) orderType.value = 'Christmas 2026 pre-order';
+    if (orderDetails instanceof HTMLTextAreaElement) orderDetails.placeholder = 'Example: 2 Christmas Sugar Cookie Roll 4-packs, plus 6 Nostalgia Sugar Cookies and 6 Gingerbread Sugar Cookies. Include flavors, quantities and any questions.';
+    if (occasion instanceof HTMLInputElement) occasion.value = 'Christmas 2026';
+    if (pickupTime instanceof HTMLInputElement) pickupTime.placeholder = 'Preferred pickup time (bakery will confirm)';
+    // Keep the existing 48-hour notice visible; Christmas pickup terms are not fixed.
   }
-  if (holiday && !holidayStillOpen) {
+  if (!holidayStillOpen) document.querySelector('[data-christmas-option]')?.remove();
+  if ((holiday && !holidayStillOpen) || holidayParam === 'thanksgiving') {
     if (holidayContext instanceof HTMLElement) {
       holidayContext.hidden = false;
-      holidayContext.innerHTML = '<strong>Thanksgiving 2026 pickup has passed.</strong><p>You can still request a different date through the regular pre-order form.</p>';
+      holidayContext.textContent = 'This holiday campaign has ended. You can still request a future pickup date through the regular pre-order form.';
     }
   }
 
@@ -230,7 +225,7 @@ import { thanksgiving2026 as holidayOffer } from '../data/thanksgiving';
 </script>
 
 <style>
-  .preorder-holiday-context { margin: 1.1rem 0 1.4rem; padding: 1.15rem 1.2rem; border-left: 4px solid #b07c58; background: #f7e9d9; }
+  .preorder-holiday-context { margin: 1.1rem 0 1.4rem; padding: 1.15rem 1.2rem; border-left: 4px solid #803a50; background: #f2e7ef; }
   .preorder-holiday-context strong { display: block; }
   .preorder-holiday-context p { margin: .4rem 0; font-size: .94rem; }
   .preorder-holiday-context a { font-weight: 750; }

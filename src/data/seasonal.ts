@@ -1,13 +1,15 @@
+import { christmas2026, christmasIsOpen } from './christmas';
+
 export const seasonalFeature = {
-  active: true,
-  eyebrow: 'Fall + Thanksgiving specials',
-  title: 'Fall favorites are baking.',
-  description: 'Apple pie crumble, apple cider, pumpkin spice, and cozy bakery boxes built for fall cravings and Thanksgiving dessert runs. These specials rotate in small batches, so check today’s live menu before making a favorite your entire plan.',
-  note: 'Seasonal items rotate and can sell through quickly—especially on holiday weeks. The live ordering menus are the current source for availability.',
+  active: christmasIsOpen(),
+  eyebrow: 'Christmas at Salty Blonde',
+  title: 'A little Christmas magic.',
+  description: 'Sugar cookie crumble, orange and cranberry, warm gingerbread and festive sprinkles. Our Christmas bakes are made from scratch in Hyde Park, Austin — for holiday mornings, cookie boxes and sharing with your favorite people.',
+  note: 'Seasonal flavors rotate. Request your preferred items and pickup date; the bakery will confirm availability, pricing and timing.',
   items: [
-    { name: 'Apple Pie Crumble Roll', kind: 'Seasonal roll', imageId: 'applePieCrumbleRoll' },
-    { name: 'Apple Cider Cookie', kind: 'Seasonal cookie', imageId: 'appleCiderCookie' },
-    { name: 'Pumpkin Spice Cinnamon Roll', kind: 'Seasonal roll', imageId: 'pumpkinSpiceCinnamonRoll' },
-    { name: 'Punk’n Pie Cookie', kind: 'Seasonal cookie', imageId: 'punkNPieCookie' },
+    { name: christmas2026.rolls[0].name, kind: 'Christmas cinnamon roll', imageId: 'christmasSugarCookieRoll' },
+    { name: christmas2026.rolls[1].name, kind: 'Orange + cranberry roll', imageId: 'saltyBlondeFavorite' },
+    { name: christmas2026.cookies[0].name, kind: 'Christmas sugar cookie', imageId: 'nostalgiaSugarCookie' },
+    { name: christmas2026.cookies[1].name, kind: 'Gingerbread cookie', imageId: 'gingerbreadSugarCookie' },
   ],
 } as const;

@@ -1,6 +1,6 @@
 /** Thanksgiving 2026 offer, transcribed from the bakery's published November flyer. */
 export const thanksgiving2026 = {
-  enabled: true,
+  enabled: false,
   path: '/thanksgiving-preorders/',
   requestPath: '/preorder/?holiday=thanksgiving',
   pickupDate: '2026-11-25',
