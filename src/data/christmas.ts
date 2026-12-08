@@ -1,22 +1,28 @@
-/** December 6, 2026 Uber Eats menu snapshot. Direct holiday prices and pickup slots are not yet confirmed. */
+/** Christmas preorder menu and pickup instructions confirmed by the bakery on December 8, 2026. */
 export const christmas2026 = {
   enabled: true,
   path: '/christmas-preorders/',
   requestPath: '/preorder/?holiday=christmas',
   orderType: 'Christmas 2026 pre-order',
-  // Website promotion sunset only; NOT a promised pickup date or ordering deadline.
-  expiresAt: '2026-12-26T00:00:00-06:00',
+  pickupDate: '2026-12-23',
+  pickupDateLabel: 'Wednesday, December 23, 2026',
+  pickupBy: '2:00 PM',
+  pickupTimeMax: '14:00',
+  // Promotion expires at the confirmed pickup deadline, not an earlier order cutoff.
+  expiresAt: '2026-12-23T14:00:00-06:00',
   rolls: [
-    { name: 'Christmas Sugar Cookie Roll', description: 'Vanilla-almond sugar cookie filling, cookie crumble, icing and festive sprinkles.', allergens: 'Contains wheat, milk, egg and almond.' },
-    { name: 'The Salty Blonde Favorite', description: 'Orange-scented brown sugar, cinnamon, orange-soaked cranberries and orange-vanilla icing.', allergens: 'Contains wheat, milk and egg.' },
-    { name: 'Caramel Apple Cinnamon Roll', description: 'Tender spiced apples baked with brown sugar caramel.', allergens: 'Contains wheat, milk and egg.' },
-    { name: 'Apple Pie Crumble Roll', description: 'Cinnamon-spiced apples, brown sugar crumble and vanilla glaze.', allergens: 'Contains wheat, milk and egg.' },
+    { id: 'orange-cranberry', name: 'Orange Cranberry Cinnamon Roll', description: 'The Salty Blonde Favorite: orange and cranberry with cinnamon and orange-vanilla icing.' },
+    { id: 'original', name: 'Original Cinnamon Roll', description: 'Our signature cinnamon roll.' },
+    { id: 'caramel-pecan', name: 'Caramel Pecan Roll', description: 'Caramel and buttery pecans.' },
+    { id: 'caramel-apple', name: 'Caramel Apple Cinnamon Roll', description: 'Tender spiced apples baked with brown sugar caramel.' },
+    { id: 'sugar-cookie', name: 'Christmas Sugar Cookie Roll', description: 'Sugar cookie filling, cookie crumble, icing and festive sprinkles.' },
   ],
   cookies: [
-    { name: 'Nostalgia Sugar Cookie', description: 'Vanilla bean sugar cookie with festive sprinkles and a tender center.', allergens: 'Contains wheat, milk and egg.' },
-    { name: 'Gingerbread Sugar Cookie', description: 'Molasses, ginger, cinnamon and cloves, finished with a sugar coating.', allergens: 'Contains wheat, milk and egg.' },
-    { name: 'Brown Butter Pecan Pie Cookie', description: 'Brown butter cookie with a sticky toasted-pecan pie topping.', allergens: 'Contains wheat, milk, egg and pecans.' },
-    { name: 'Brown Butter Brown Sugar Cookie', description: 'Caramelized brown butter and brown sugar with a touch of flaky salt.', allergens: 'Contains wheat, milk and egg.' },
+    { id: 'chocolate-chip', name: 'Salted Brown Butter Chocolate Chip Cookie', description: 'Our classic chocolate chip cookie.' },
+    { id: 'hyde-park', name: 'Hyde Park Cookie', description: 'Chocolate, homemade toffee and pretzel pieces.' },
+    { id: 'gingerbread', name: 'Gingerbread Sugar Cookie', description: 'Gingerbread spices and a sugar coating.' },
+    { id: 'nostalgia', name: 'Nostalgia Sugar Cookie', description: 'Sugar cookie with festive sprinkles.' },
+    { id: 'blueberry', name: 'Blueberry Muffin Cookie', description: 'A blueberry favorite for the holiday cookie box.' },
   ],
 } as const;
 

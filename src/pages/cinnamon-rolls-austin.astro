@@ -33,7 +33,7 @@ import { christmas2026 as holiday, christmasIsOpen } from '../data/christmas';
           <p>If you found Salty Blonde while searching for the best cinnamon rolls in Austin, the reviews tend to point to the same details: soft dough, fresh batches, balanced sweetness, and specialty flavors that still taste like a cinnamon roll first.</p>
           <p>Our Classic Cinnamon Roll stays simple on purpose. Around it, the menu rotates through fruit, caramel, pecan, coffee-cake, and seasonal ideas in small batches.</p>
           <a class="text-link" href="/menu/#classic-cinnamon-roll">See the Classic Cinnamon Roll <span aria-hidden="true">→</span></a>
-          {christmasIsOpen() && <p class="small-note" data-christmas-live>Planning a holiday gathering? Request Christmas cinnamon rolls in Austin for pickup in Hyde Park. <a href={holiday.path}>Explore Christmas pre-orders.</a></p>}
+          {christmasIsOpen() && <p class="small-note" data-christmas-live>Planning a holiday gathering? Request Christmas cinnamon rolls in Austin for December 23 pickup by 2 PM in Hyde Park. <a href={holiday.path}>Explore Christmas pre-orders.</a></p>}
         </div>
         <figure class="story-section__image reveal reveal--delay-1" style={`--image-position:${images.heroRoll.focalPoint}`}>
           <Image src={images.heroRoll.src} alt={images.heroRoll.alt} widths={[520, 760, 1000, 1280]} sizes="(max-width: 720px) 100vw, 45vw" quality="high" loading="lazy" decoding="async" />

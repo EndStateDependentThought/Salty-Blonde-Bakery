@@ -38,11 +38,12 @@ import { christmas2026 as holidayOffer, christmasIsOpen } from '../data/christma
           <p class="handwritten-ish">Tell us what you need</p>
           <h2 id="preorder-form-title">Pre-order request</h2>
           <p>Cookies by the dozen, cinnamon rolls in 4-packs, specialty baked goods, and larger bakery orders are all fair game when production allows.</p>
-          <aside class="preorder-holiday-context" data-holiday-form-context data-holiday-expiry={holidayOffer.expiresAt} data-holiday-enabled={String(christmasIsOpen())} hidden>
-            <strong>Christmas pre-order request · Hyde Park pickup</strong>
-            <p>Choose your preferred pickup date and time. List your roll and cookie flavors, quantities and any questions. The bakery will confirm holiday availability, pickup timing and pricing before your order is final.</p>
-            <a href={holidayOffer.path}>Review Christmas flavors ↗</a>
+          <aside class="preorder-holiday-context" data-holiday-form-context data-holiday-expiry={holidayOffer.expiresAt} data-holiday-enabled={String(christmasIsOpen())} data-holiday-date={holidayOffer.pickupDate} data-holiday-time-max={holidayOffer.pickupTimeMax} data-holiday-order-type={holidayOffer.orderType} hidden>
+            <strong>Christmas pre-order · December 23 by 2 PM</strong>
+            <p>Pickup is Wednesday, December 23, by 2 PM at the Hyde Park trailer. Choose your preferred pickup time and list flavors, quantities and any questions. The bakery will confirm availability, timing and pricing before your order is final.</p>
+            <a href={holidayOffer.path}>Review all 10 Christmas flavors ↗</a>
           </aside>
+          <p class="preorder-holiday-context" data-closed-holiday-notice hidden>This holiday campaign has ended. You can still request a future pickup date through the regular pre-order form.</p>
           <ol class="preorder-steps">
             <li><strong>1.</strong><span>Send the request.</span></li>
             <li><strong>2.</strong><span>We confirm availability, timing, and total.</span></li>
@@ -157,41 +158,75 @@ import { christmas2026 as holidayOffer, christmasIsOpen } from '../data/christma
   const submitButton = document.querySelector('[data-submit-button]');
   const pickupDate = document.querySelector('[data-pickup-date]');
   const holidayContext = document.querySelector('[data-holiday-form-context]');
+  const closedHolidayNotice = document.querySelector('[data-closed-holiday-notice]');
   const orderType = document.querySelector('[data-order-type]');
   const orderDetails = document.querySelector('[data-order-details]');
   const occasion = document.querySelector('[data-occasion]');
   const pickupTime = document.querySelector('[data-pickup-time]');
   const holidayParam = new URLSearchParams(window.location.search).get('holiday');
   const holiday = holidayParam === 'christmas';
-  const holidayStillOpen = holidayContext instanceof HTMLElement && holidayContext.dataset.holidayEnabled === 'true' && Date.now() < Date.parse(holidayContext.dataset.holidayExpiry ?? '');
-
-  if (pickupDate instanceof HTMLInputElement) {
-    const earliest = new Date();
-    earliest.setDate(earliest.getDate() + 2);
-    // Date inputs need the visitor's local calendar day, not the UTC day.
-    const localISO = (date: Date) => [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
-    pickupDate.min = localISO(earliest);
-
-  }
-  if (holiday && holidayStillOpen) {
-    if (holidayContext instanceof HTMLElement) holidayContext.hidden = false;
-    if (orderType instanceof HTMLSelectElement) orderType.value = 'Christmas 2026 pre-order';
-    if (orderDetails instanceof HTMLTextAreaElement) orderDetails.placeholder = 'Example: 2 Christmas Sugar Cookie Roll 4-packs, plus 6 Nostalgia Sugar Cookies and 6 Gingerbread Sugar Cookies. Include flavors, quantities and any questions.';
-    if (occasion instanceof HTMLInputElement) occasion.value = 'Christmas 2026';
-    if (pickupTime instanceof HTMLInputElement) pickupTime.placeholder = 'Preferred pickup time (bakery will confirm)';
-    // Keep the existing 48-hour notice visible; Christmas pickup terms are not fixed.
-  }
-  if (!holidayStillOpen) document.querySelector('[data-christmas-option]')?.remove();
-  if ((holiday && !holidayStillOpen) || holidayParam === 'thanksgiving') {
-    if (holidayContext instanceof HTMLElement) {
-      holidayContext.hidden = false;
-      holidayContext.textContent = 'This holiday campaign has ended. You can still request a future pickup date through the regular pre-order form.';
+  const holidayOrderType = holidayContext instanceof HTMLElement ? holidayContext.dataset.holidayOrderType ?? 'Christmas 2026 pre-order' : 'Christmas 2026 pre-order';
+  const holidayStillOpen = () => holidayContext instanceof HTMLElement && holidayContext.dataset.holidayEnabled === 'true' && Date.now() < Date.parse(holidayContext.dataset.holidayExpiry ?? '');
+  const earliest = new Date();
+  earliest.setDate(earliest.getDate() + 2);
+  // Date inputs need the visitor's local calendar day, not the UTC day.
+  const localISO = (date: Date) => [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
+  const regularMin = localISO(earliest);
+  let wasHoliday = false;
+  const applyPickupMode = () => {
+    const isHoliday = holidayStillOpen() && orderType instanceof HTMLSelectElement && orderType.value === holidayOrderType;
+    const date = holidayContext instanceof HTMLElement ? holidayContext.dataset.holidayDate ?? '' : '';
+    const timeMax = holidayContext instanceof HTMLElement ? holidayContext.dataset.holidayTimeMax ?? '' : '';
+    if (pickupDate instanceof HTMLInputElement) {
+      pickupDate.min = isHoliday ? date : regularMin;
+      pickupDate.max = isHoliday ? date : '';
+      pickupDate.readOnly = isHoliday;
+      if (isHoliday) pickupDate.value = date;
+      else if (wasHoliday) pickupDate.value = '';
     }
+    if (pickupTime instanceof HTMLInputElement) {
+      if (isHoliday && !wasHoliday) pickupTime.value = '';
+      if (!isHoliday && wasHoliday) pickupTime.value = '';
+      pickupTime.type = isHoliday ? 'time' : 'text';
+      pickupTime.max = isHoliday ? timeMax : '';
+      pickupTime.placeholder = isHoliday ? 'By 2 PM (bakery will confirm)' : 'Example: around 10am';
+    }
+    if (orderDetails instanceof HTMLTextAreaElement) orderDetails.placeholder = isHoliday
+      ? 'Example: 4 Original Cinnamon Rolls, 4 Orange Cranberry Cinnamon Rolls, 6 Hyde Park Cookies and 6 Gingerbread Sugar Cookies. Include flavors and quantities.'
+      : 'Tell us what you’re hoping to order and roughly how many people you’re feeding.';
+    if (occasion instanceof HTMLInputElement) {
+      if (isHoliday && !occasion.value) occasion.value = 'Christmas 2026';
+      else if (!isHoliday && wasHoliday && occasion.value === 'Christmas 2026') occasion.value = '';
+    }
+    if (holidayContext instanceof HTMLElement) holidayContext.hidden = !isHoliday;
+    if (closedHolidayNotice instanceof HTMLElement && isHoliday) closedHolidayNotice.hidden = true;
+    if (form instanceof HTMLFormElement) {
+      const delivery = form.querySelector('input[name="fulfillment"][value="Ask about delivery"]');
+      const pickup = form.querySelector('input[name="fulfillment"][value="Pickup"]');
+      if (delivery instanceof HTMLInputElement) delivery.disabled = isHoliday;
+      if (isHoliday && pickup instanceof HTMLInputElement) pickup.checked = true;
+    }
+    wasHoliday = isHoliday;
+  };
+  if (holiday && holidayStillOpen() && orderType instanceof HTMLSelectElement) orderType.value = holidayOrderType;
+  if (!holidayStillOpen()) document.querySelector('[data-christmas-option]')?.remove();
+  applyPickupMode();
+  if (orderType instanceof HTMLSelectElement) orderType.addEventListener('change', applyPickupMode);
+  if ((holiday && !holidayStillOpen()) || holidayParam === 'thanksgiving') {
+    if (closedHolidayNotice instanceof HTMLElement) closedHolidayNotice.hidden = false;
   }
 
   if (form instanceof HTMLFormElement && status instanceof HTMLElement && submitButton instanceof HTMLButtonElement) {
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (orderType instanceof HTMLSelectElement && orderType.value === holidayOrderType) {
+        if (!holidayStillOpen()) {
+          status.textContent = 'Christmas pre-orders have closed. Please select a regular order type for a future pickup.';
+          return;
+        }
+        applyPickupMode();
+        if (!form.reportValidity()) return;
+      }
       submitButton.disabled = true;
       status.textContent = 'Sending…';
 
@@ -212,6 +247,8 @@ import { christmas2026 as holidayOffer, christmasIsOpen } from '../data/christma
         }
 
         form.reset();
+        if (holiday && holidayStillOpen() && orderType instanceof HTMLSelectElement) orderType.value = holidayOrderType;
+        applyPickupMode();
         status.textContent = 'Request sent. The bakery will follow up to confirm details.';
       } catch (error) {
         status.textContent = error instanceof Error

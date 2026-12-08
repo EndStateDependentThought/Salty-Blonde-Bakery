@@ -10,7 +10,7 @@ const isCurrent = (href: string) => href !== '/' && currentPath.startsWith(href.
 <header class="site-header" data-holiday-expiry={holiday.expiresAt} data-holiday-enabled={String(holiday.enabled)}>
   {christmasIsOpen() && (
     <a class="christmas-ribbon" href={holiday.path} data-christmas-live>
-      <span><strong>Christmas pre-order requests are open</strong> <span class="christmas-ribbon__detail">· Cinnamon rolls & holiday cookies</span></span>
+      <span><strong>Christmas pre-order requests are open</strong> <span class="christmas-ribbon__detail">· Pickup Dec 23 by 2 PM</span></span>
       <span class="christmas-ribbon__action">See Christmas menu & pre-order <span aria-hidden="true">→</span></span>
     </a>
   )}
