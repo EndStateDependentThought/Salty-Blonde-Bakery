@@ -1,4 +1,5 @@
 ---
+import { holidayBreak } from '../data/preorder-policy.js';
 import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import LiveMenuLinks from '../components/shared/LiveMenuLinks.astro';
@@ -14,11 +15,12 @@ import { businessConfig } from '../config/business';
     <section class="order-page">
       <div class="order-page__inner shell shell--wide">
         <div class="order-page__copy reveal">
-          <p class="hero-location">What’s baking today?</p>
-          <h1>Pick the live menu.<br /><em>We’ll handle the butter.</em></h1>
-          <p class="hero-lede">The lineup changes with the week and the batch. Uber Eats and DoorDash carry the current menu, prices, and availability.</p>
+          <p class="hero-location">Hyde Park · Austin</p>
+          <h1>Order from <em>Salty Blonde.</em></h1>
+          <p class="hero-lede when-open">The lineup changes with the week and the batch. Uber Eats and DoorDash carry the current menu, prices, and availability.</p>
+          <p data-holiday-update><strong>Closed {holidayBreak.dates}.</strong> After the break, <a href="/preorder/">regular pre-order</a> pickups resume {holidayBreak.pickupLabel}.</p>
           <LiveMenuLinks />
-          <p class="small-note">Prefer to come by? We’re at {businessConfig.address.street} in Hyde Park. <a href="/visit/">See hours + directions.</a></p>
+          <p class="small-note when-open">Prefer to come by? We’re at {businessConfig.address.street} in Hyde Park. <a href="/visit/">See hours + directions.</a></p>
         </div>
 
         <div class="order-page__images">

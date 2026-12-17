@@ -1,4 +1,5 @@
 ---
+import { holidayBreak } from '../../data/preorder-policy.js';
 import { Image } from 'astro:assets';
 import { images } from '../../data/images';
 import { businessConfig } from '../../config/business';
@@ -11,6 +12,7 @@ import { businessConfig } from '../../config/business';
       <h2 id="visit-preview-title">Come find the lavender boxes in real life.</h2>
       <p>{businessConfig.address.street}, {businessConfig.address.city}. {businessConfig.address.note}</p>
 
+      <p data-holiday-update><strong>Closed {holidayBreak.dates}.</strong></p>
       <dl class="hours-list hours-list--compact">
         {businessConfig.hours.map((row) => (
           <div><dt>{row.label}</dt><dd>{row.display}</dd></div>

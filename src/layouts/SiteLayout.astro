@@ -1,4 +1,5 @@
 ---
+import { holidayBreak } from '../data/preorder-policy.js';
 import '@fontsource-variable/playfair-display/wght.css';
 import '@fontsource-variable/playfair-display/wght-italic.css';
 import '@fontsource-variable/karla/wght.css';
@@ -55,6 +56,13 @@ const bakerySchema = {
     addressCountry: businessConfig.address.country,
   },
   openingHoursSpecification,
+  specialOpeningHoursSpecification: [{
+    '@type': 'OpeningHoursSpecification',
+    validFrom: holidayBreak.closedFrom,
+    validThrough: holidayBreak.closedThrough,
+    opens: '00:00',
+    closes: '00:00',
+  }],
   sameAs: [businessConfig.instagramUrl],
 };
 

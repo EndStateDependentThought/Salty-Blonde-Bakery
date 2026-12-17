@@ -1,3 +1,5 @@
+import { preorderIssue } from '../src/data/preorder-policy.js';
+
 const MAX = {
   name: 120,
   email: 180,
@@ -81,6 +83,13 @@ async function handlePreorder(request, env) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(submission.email)) {
     return json({ ok: false, code: 'INVALID_EMAIL', message: 'Please enter a valid email address.' }, 400);
   }
+
+  // Enforce the same rules for cached forms and direct submissions before any send.
+  const issue = preorderIssue({
+    ...submission,
+    holiday: [value(formData, 'holiday'), ...new URL(request.url).searchParams.getAll('holiday')].join(' '),
+  });
+  if (issue) return json({ ok: false, accepted: false, ...issue }, 400);
 
   // Explicit local-only smoke mode. No message is sent, and the browser
   // identifies the outcome as a simulation rather than a submitted request.

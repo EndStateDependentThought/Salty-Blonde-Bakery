@@ -53,30 +53,15 @@ test('all holiday pictures come from real user-submitted JPEGs and not generated
   }
 });
 
-test('holiday email notifications retain the existing Cloudflare API contract', async () => {
+test('retired Thanksgiving forms cannot send email', async () => {
   const form = new FormData();
   for (const [name,value] of Object.entries({
     name:'Test Customer',email:'customer@example.com',phone:'512-555-0100',pickupDate:'2026-11-25',pickupTime:'1 PM',
     orderType:'Thanksgiving 2026 pre-order',orderDetails:'2 Original roll 4-packs; 6 Pecan Pie cookies',
     occasion:'Thanksgiving 2026',fulfillment:'Pickup',confirmation:'yes',
   })) form.set(name,value);
-  const originalFetch=globalThis.fetch;
-  let mailBody;
-  globalThis.fetch=async (_url,init)=>{
-    mailBody=JSON.parse(init.body);
-    return new Response(JSON.stringify({success:true}),{status:200,headers:{'Content-Type':'application/json'}});
-  };
-  try {
-    const request = new Request('https://saltyblondebakery.com/api/preorder',{method:'POST',body:form});
-    const response = await worker.fetch(request,{
-      CF_ACCOUNT_ID:'test-account',CF_EMAIL_API_TOKEN:'test-token',PREORDER_FROM:'preorders@forms.saltyblondebakery.com',PREORDER_TO:'saltyblondebakery@icloud.com'
-    });
-    assert.equal(response.status,200);
-    assert.equal((await response.json()).ok,true);
-    assert.equal(mailBody.reply_to,'customer@example.com');
-    assert.match(mailBody.subject,/2026-11-25/);
-    assert.match(mailBody.text,/Thanksgiving 2026 pre-order/);
-    assert.match(mailBody.text,/2 Original roll 4-packs/);
-    assert.match(mailBody.text,/Pickup/);
-  } finally { globalThis.fetch=originalFetch; }
+  const request = new Request('https://saltyblondebakery.com/api/preorder',{method:'POST',body:form});
+  const response = await worker.fetch(request, {});
+  assert.equal(response.status,400);
+  assert.equal((await response.json()).code,'HOLIDAY_CLOSED');
 });

@@ -18,10 +18,10 @@ function request(host = 'saltyblondebakery.com', extra = {}) {
   for (const [field, val] of Object.entries({
     name: 'Test preorder',
     email: 'test-customer@example.com',
-    pickupDate: '2026-11-25',
+    pickupDate: '2027-01-06',
     pickupTime: '10 AM',
-    orderType: 'Thanksgiving 2026 pre-order',
-    orderDetails: 'TEST ONLY — 1 Pumpkin 4-pack',
+    orderType: 'Cinnamon roll 4-packs',
+    orderDetails: 'TEST ONLY — 1 Original 4-pack',
     confirmation: 'yes',
     ...extra,
   })) body.set(field, val);
@@ -85,7 +85,7 @@ test('a completed request sends the correct email to bakery with customer reply 
   assert.equal(payload.from, 'preorders@forms.saltyblondebakery.com');
   assert.equal(payload.reply_to, 'test-customer@example.com');
   assert.match(payload.text, /TEST ONLY/);
-  assert.match(payload.text, /Thanksgiving 2026 pre-order/);
+  assert.match(payload.text, /Cinnamon roll 4-packs/);
 });
 
 test('an email API rejection never confirms delivery', async () => {

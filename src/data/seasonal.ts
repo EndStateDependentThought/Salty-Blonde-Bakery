@@ -1,11 +1,12 @@
-import { christmas2026, christmasIsOpen } from './christmas';
+import { christmas2026 } from './christmas';
+import { austinDate, holidayBreak } from './preorder-policy.js';
 
 export const seasonalFeature = {
-  active: christmasIsOpen(),
+  active: austinDate() < holidayBreak.closedFrom,
   eyebrow: 'Christmas at Salty Blonde',
-  title: 'A little Christmas magic.',
-  description: 'Sugar cookie crumble, orange and cranberry, warm gingerbread and festive sprinkles. Our Christmas bakes are made from scratch in Hyde Park, Austin — for holiday mornings, cookie boxes and sharing with your favorite people.',
-  note: `Christmas pickup: ${christmas2026.pickupDateLabel}, by ${christmas2026.pickupBy}. Request flavors and quantities; the bakery will confirm availability, pricing and pickup time.`,
+  title: 'Thank you, Austin!',
+  description: 'Christmas pre-orders are closed. From our family to yours, thank you for making room at your holiday table for our rolls and cookies.',
+  note: 'Our bakery will be closed ' + holidayBreak.dates + '.',
   items: [
     { name: christmas2026.rolls.find(item => item.id === 'sugar-cookie')!.name, kind: 'Christmas cinnamon roll', imageId: 'christmasSugarCookieRoll' },
     { name: christmas2026.rolls.find(item => item.id === 'orange-cranberry')!.name, kind: 'Orange + cranberry roll', imageId: 'saltyBlondeFavorite' },

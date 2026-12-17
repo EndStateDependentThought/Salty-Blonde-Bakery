@@ -1,6 +1,6 @@
 /** Christmas preorder menu and pickup instructions confirmed by the bakery on December 8, 2026. */
 export const christmas2026 = {
-  enabled: true,
+  enabled: false,
   path: '/christmas-preorders/',
   requestPath: '/preorder/?holiday=christmas',
   orderType: 'Christmas 2026 pre-order',
@@ -8,7 +8,7 @@ export const christmas2026 = {
   pickupDateLabel: 'Wednesday, December 23, 2026',
   pickupBy: '2:00 PM',
   pickupTimeMax: '14:00',
-  // Promotion expires at the confirmed pickup deadline, not an earlier order cutoff.
+  // For previously confirmed orders only. New Christmas requests have closed.
   expiresAt: '2026-12-23T14:00:00-06:00',
   rolls: [
     { id: 'orange-cranberry', name: 'Orange Cranberry Cinnamon Roll', description: 'The Salty Blonde Favorite: orange and cranberry with cinnamon and orange-vanilla icing.' },

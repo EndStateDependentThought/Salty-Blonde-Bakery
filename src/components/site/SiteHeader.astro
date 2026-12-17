@@ -1,17 +1,18 @@
 ---
 import { siteConfig } from '../../config/site';
 import OrderAction from './OrderAction.astro';
-import { christmas2026 as holiday, christmasIsOpen } from '../../data/christmas';
+import { christmas2026 } from '../../data/christmas';
+import { austinDate, holidayBreak } from '../../data/preorder-policy.js';
 
 const currentPath = Astro.url.pathname;
 const isCurrent = (href: string) => href !== '/' && currentPath.startsWith(href.replace(/\/$/, ''));
 ---
 
-<header class="site-header" data-holiday-expiry={holiday.expiresAt} data-holiday-enabled={String(holiday.enabled)}>
-  {christmasIsOpen() && (
-    <a class="christmas-ribbon" href={holiday.path} data-christmas-live>
-      <span><strong>Christmas pre-order requests are open</strong> <span class="christmas-ribbon__detail">· Pickup Dec 23 by 2 PM</span></span>
-      <span class="christmas-ribbon__action">See Christmas menu & pre-order <span aria-hidden="true">→</span></span>
+<header class="site-header">
+  {austinDate() < holidayBreak.pickupResumes && (
+    <a class="christmas-ribbon" href={christmas2026.path} data-pickup-update>
+      <strong>Christmas pre-orders are closed. Thank you, Austin!</strong>
+      <span class="christmas-ribbon__action">Regular pre-orders are open · Holiday hours →</span>
     </a>
   )}
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -37,6 +38,7 @@ const isCurrent = (href: string) => href !== '/' && currentPath.startsWith(href.
     </details>
 
     <OrderAction class="site-header__order" label="Order today" />
+    <a class="order-action break-only" href="/preorder/">Pre-order</a>
   </div>
 </header>
 
@@ -60,20 +62,38 @@ const isCurrent = (href: string) => href !== '/' && currentPath.startsWith(href.
   .christmas-ribbon strong { font-weight: 770; }
   .christmas-ribbon__action { font-weight: 760; text-decoration: underline; text-underline-offset: .2rem; }
   @media(max-width: 620px) {
-    .christmas-ribbon { gap: .16rem; font-size: .76rem; }
-    .christmas-ribbon__detail { display: block; }
+    .christmas-ribbon { gap: .16rem; font-size: .76rem; flex-direction: column; }
   }
 </style>
 
-<script is:inline>
-  document.addEventListener('DOMContentLoaded', () => {
-    // Avoid promoting an expired 2026 pickup on static pages if a content update is delayed.
-    const header = document.querySelector('.site-header[data-holiday-expiry]');
-    const expiresAt = header?.getAttribute('data-holiday-expiry') ?? '';
-    const isEnabled = header?.getAttribute('data-holiday-enabled') === 'true';
-    if (!isEnabled || !Number.isFinite(Date.parse(expiresAt)) || Date.now() >= Date.parse(expiresAt)) {
-      document.querySelectorAll('[data-christmas-live]').forEach((element) => { element.hidden = true; element.style.display = 'none'; });
-      document.querySelectorAll('[data-christmas-closed]').forEach((element) => { element.hidden = false; });
-    }
-  });
+<script>
+  import { austinDate, holidayBreak } from '../../data/preorder-policy.js';
+
+  // Static pages can remain deployed across the break. Refresh on back/forward navigation too.
+  function showHolidayHours() {
+    const day = austinDate();
+    const duringBreak = day >= holidayBreak.closedFrom && day <= holidayBreak.closedThrough;
+    document.querySelectorAll<HTMLElement>('[data-holiday-update]').forEach(el => {
+      el.hidden = day > holidayBreak.closedThrough;
+    });
+    document.querySelectorAll<HTMLElement>('[data-pickup-update]').forEach(el => {
+      el.hidden = day >= holidayBreak.pickupResumes;
+    });
+    document.querySelectorAll<HTMLElement>('[data-before-break]').forEach(el => {
+      el.hidden = day >= holidayBreak.closedFrom;
+    });
+    document.documentElement.classList.toggle('bakery-on-break', duringBreak);
+  }
+  showHolidayHours();
+  window.addEventListener('pageshow', showHolidayHours);
+  document.addEventListener('visibilitychange', showHolidayHours);
 </script>
+<style is:global>
+  [data-pickup-update][hidden], [data-holiday-update][hidden], [data-before-break][hidden] { display: none !important; }
+  .bakery-on-break .menu-live-callout, .bakery-on-break .live-menu, .bakery-on-break .closing-order,
+  .bakery-on-break .live-menu-links, .bakery-on-break a[href="/order/"] { display: none; }
+  .site-header .break-only { display: none; }
+  .site-header a.break-only { padding: .7rem .8rem; font-size: .9rem; min-height: 0; }
+  .bakery-on-break .order-page .when-open { display: none; }
+  .bakery-on-break .site-header .break-only { display: inline-flex; }
+</style>

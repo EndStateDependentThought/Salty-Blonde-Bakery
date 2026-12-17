@@ -1,4 +1,5 @@
 ---
+import { holidayBreak } from '../../data/preorder-policy.js';
 import { businessConfig } from '../../config/business';
 import { siteConfig } from '../../config/site';
 ---
@@ -23,7 +24,8 @@ import { siteConfig } from '../../config/site';
     </div>
 
     <div class="site-footer__column">
-      <h2>Hours</h2>
+      <h2>Regular hours</h2>
+      <p data-holiday-update><strong>Closed {holidayBreak.shortDates}</strong></p>
       {businessConfig.hours.map((row) => <p><span>{row.label}</span><strong>{row.display}</strong></p>)}
     </div>
 
